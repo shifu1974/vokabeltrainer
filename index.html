@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>Vokabeltrainer (EN/ES) – iPad v3.27</title>
+  <title>Vokabeltrainer (EN/ES) – iPad v3.29</title>
   <style>
     :root { --pad: 14px; --r: 14px; }
     body { margin:0; font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial; background:#f6f6f7; color:#111; }
@@ -137,7 +137,7 @@
 </head>
 <body>
 <header>
-  <h1>Vokabeltrainer (Englisch & Spanisch) <span class="pill">v3.27</span></h1>
+  <h1>Vokabeltrainer (Englisch & Spanisch) <span class="pill">v3.29</span></h1>
   <div class="row">
     <button class="btn small" id="tabHome">Übersicht</button>
     <button class="btn small" id="tabLearn">Lernen</button>
@@ -432,6 +432,10 @@
       <div class="row" style="margin-top:10px;">
         <button class="btn primary" id="exportJson">📤 Export (JSON)</button>
         <button class="btn" id="importJson">📥 Import (JSON)</button>
+        <label class="muted" style="display:flex;align-items:center;gap:6px;margin-left:6px;user-select:none;white-space:nowrap;">
+          <input type="checkbox" id="importMerge" checked>
+          Zusammenführen
+        </label>
         <input type="file" id="importFile" accept="application/json" style="display:none;">
       </div>
       <p class="muted" id="backupResult"></p>
@@ -1558,16 +1562,36 @@ const applyRating = (w, rate) => {
     renderAll();
   };
 
-  $("wipeAll").onclick = () => {
-    if (!confirm("Wirklich ALLES löschen?")) return;
-    localStorage.removeItem(LS_KEY);
-    state = defaultState();
-    seedDemo();
-    logActivity("Alles gelöscht");
-    save();
-    renderAll();
-    setTab("Home");
-  };
+  // Passwortschutz für "Alles löschen"
+// Hinweis: Client-seitig ist das kein absoluter Schutz (der Code läuft im Browser),
+// aber das Passwort wird weder angezeigt noch im Klartext gespeichert.
+const WIPE_PW_HASH = "6cf69ce9e7aca4e0f11be45c5c7806f2bb843214160b5c1760f4225e7c6592d3"; // SHA-256 von Passwort
+const sha256hex = async (str) => {
+  const buf = new TextEncoder().encode(String(str ?? ""));
+  const digest = await crypto.subtle.digest("SHA-256", buf);
+  return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+};
+const verifyWipePassword = async (pw) => (await sha256hex(pw)) === WIPE_PW_HASH;
+
+$("wipeAll").onclick = async () => {
+  if (!confirm("Wirklich ALLES löschen?")) return;
+
+  const pw = prompt("Passwort erforderlich, um wirklich ALLES zu löschen:");
+  if (pw === null) return; // Abbruch
+  const ok = await verifyWipePassword(pw);
+  if (!ok) { alert("Falsches Passwort."); return; }
+
+  if (!confirm("Letzte Warnung: Unwiderruflich ALLES löschen?")) return;
+
+  localStorage.removeItem(LS_KEY);
+  state = defaultState();
+  seedDemo();
+  logActivity("Alles gelöscht");
+  save();
+  renderAll();
+  setTab("Home");
+};
+
 
   
   // --- Backup / Sync (JSON) ---
@@ -1618,8 +1642,116 @@ const applyRating = (w, rate) => {
     const file = $("importFile").files && $("importFile").files[0];
     if (!file) return;
 
-    const ok = confirm("Import überschreibt den kompletten Stand auf diesem Gerät. Fortfahren?");
+    const doMerge = !!($("importMerge") && $("importMerge").checked);
+
+    const ok = confirm(
+      doMerge
+        ? "Import wird mit deinem aktuellen Stand zusammengeführt (Merge). Fortfahren?"
+        : "Import überschreibt den kompletten Stand auf diesem Gerät. Fortfahren?"
+    );
     if (!ok) return;
+
+    const bucketRank = (b) => (b === "L" ? 3 : b === "M" ? 2 : 1);
+    const norm = (s) => (s || "").trim().toLowerCase();
+    const wordKey = (w) => [w.lang, norm(w.de), norm(w.tr), w.episodeId || ""].join("|");
+
+    const mergeWord = (into, w) => {
+      // identity / content
+      if (!into.lang) into.lang = w.lang;
+      if (!into.de) into.de = w.de;
+      if (!into.tr) into.tr = w.tr;
+      if (!into.source) into.source = w.source;
+      if (!into.episodeId) into.episodeId = w.episodeId;
+
+      // timestamps
+      if (w.createdAt && (!into.createdAt || w.createdAt < into.createdAt)) into.createdAt = w.createdAt;
+
+      // spaced repetition-ish fields: keep "more advanced" / later
+      into.reps = Math.max(into.reps || 0, w.reps || 0);
+      into.lapses = Math.max(into.lapses || 0, w.lapses || 0);
+      into.intervalDays = Math.max(into.intervalDays || 0, w.intervalDays || 0);
+      into.ease = Math.max(into.ease || 0, w.ease || 0);
+      into.dueAt = Math.max(into.dueAt || 0, w.dueAt || 0);
+
+      // memory buckets (K/M/L)
+      ensureMemFields(into);
+      ensureMemFields(w);
+      if (bucketRank(w.bucket) > bucketRank(into.bucket)) into.bucket = w.bucket;
+      into.streak = Math.max(into.streak || 0, w.streak || 0);
+      into.lastMemCorrectAt = Math.max(into.lastMemCorrectAt || 0, w.lastMemCorrectAt || 0);
+
+      // flags
+      into.everForgotten = !!(into.everForgotten || w.everForgotten);
+      into.masteredAt = Math.max(into.masteredAt || 0, w.masteredAt || 0);
+    };
+
+    const mergeStates = (current, incoming) => {
+      const merged = JSON.parse(JSON.stringify(current || defaultState()));
+      const inc = incoming || {};
+
+      if (!merged.episodes) merged.episodes = [];
+      if (!merged.words) merged.words = [];
+
+      // --- Episodes (by id) ---
+      const epById = new Map(merged.episodes.map(e => [e.id, e]));
+      let addedEpisodes = 0;
+
+      (inc.episodes || []).forEach((e) => {
+        if (!e || !e.id) return;
+        const existing = epById.get(e.id);
+        if (!existing) {
+          merged.episodes.push(e);
+          epById.set(e.id, e);
+          addedEpisodes++;
+        } else {
+          // light merge of metadata (keep base stable, but allow name updates etc.)
+          existing.name = existing.name || e.name;
+          existing.lang = existing.lang || e.lang;
+          existing.kind = existing.kind || e.kind;
+          existing.createdAt = Math.min(existing.createdAt || now(), e.createdAt || now());
+        }
+      });
+
+      // --- Words (by id; fallback by content key) ---
+      const byId = new Map();
+      const byKey = new Map();
+      merged.words.forEach((w) => {
+        if (!w) return;
+        if (w.id) byId.set(w.id, w);
+        byKey.set(wordKey(w), w);
+      });
+
+      let addedWords = 0;
+      let mergedWords = 0;
+
+      (inc.words || []).forEach((w) => {
+        if (!w || typeof w !== "object") return;
+        // ensure new fields exist for compatibility
+        try { ensureMemFields(w); } catch (e) {}
+
+        const hit = (w.id && byId.get(w.id)) || byKey.get(wordKey(w));
+        if (hit) {
+          mergeWord(hit, w);
+          mergedWords++;
+        } else {
+          merged.words.push(w);
+          if (w.id) byId.set(w.id, w);
+          byKey.set(wordKey(w), w);
+          addedWords++;
+        }
+      });
+
+      // Prefer keeping current device "today" counters intact
+      if (!merged.day || merged.day.date !== todayISO()) {
+        merged.day = { date: todayISO(), ES: { seconds: 0, newLearned: 0, correct: 0, wrong: 0 }, EN: { seconds: 0, newLearned: 0, correct: 0, wrong: 0 } };
+      }
+
+      // Goals: keep current unless missing
+      if (!merged.goals && inc.goals) merged.goals = inc.goals;
+      if (!merged.activity) merged.activity = { lastAction:"", lastAt:0 };
+
+      return { merged, addedWords, mergedWords, addedEpisodes };
+    };
 
     try {
       const text = await file.text();
@@ -1633,16 +1765,26 @@ const applyRating = (w, rate) => {
         throw new Error("Datei scheint nicht zu dieser App zu gehören.");
       }
 
-      // Keep today's counters date-consistent:
-      // If import has older day date, we still roll over to today (keeps goals tracking sane).
-      state = incoming;
-      // After setting state, enforce today's bucket
-      if (!state.day || state.day.date !== todayISO()) {
-        state.day = { date: todayISO(), ES: { seconds: 0, newLearned: 0, correct: 0, wrong: 0 }, EN: { seconds: 0, newLearned: 0, correct: 0, wrong: 0 } };
+      if (!doMerge) {
+        // Keep today's counters date-consistent:
+        state = incoming;
+        if (!state.day || state.day.date !== todayISO()) {
+          state.day = { date: todayISO(), ES: { seconds: 0, newLearned: 0, correct: 0, wrong: 0 }, EN: { seconds: 0, newLearned: 0, correct: 0, wrong: 0 } };
+        }
+        save();
+        logActivity("JSON importiert");
+        setBackupMsg("Import erfolgreich. Stand wurde übernommen.");
+        renderAll();
+        setTab("Home");
+        return;
       }
+
+      // Merge mode
+      const res = mergeStates(state, incoming);
+      state = res.merged;
       save();
-      logActivity("JSON importiert");
-      setBackupMsg("Import erfolgreich. Stand wurde übernommen.");
+      logActivity("JSON gemerged");
+      setBackupMsg(`Merge erfolgreich: +${res.addedWords} Wörter neu, ${res.mergedWords} aktualisiert; +${res.addedEpisodes} Episoden neu.`);
       renderAll();
       setTab("Home");
     } catch (e) {
