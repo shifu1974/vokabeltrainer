@@ -1,0 +1,1721 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Vokabeltrainer (EN/ES) – iPad v3.27</title>
+  <style>
+    :root { --pad: 14px; --r: 14px; }
+    body { margin:0; font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial; background:#f6f6f7; color:#111; }
+    header { position: sticky; top:0; background:#fff; padding: calc(var(--pad) + env(safe-area-inset-top)) var(--pad) var(--pad);
+             border-bottom: 1px solid #e6e6ea; z-index: 5; }
+    h1 { margin:0 0 8px; font-size: 18px; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .btn { border:1px solid #ddd; background:#fff; padding:10px 12px; border-radius: 12px; font-size: 14px; }
+    .btn.primary { background:#111; color:#fff; border-color:#111; }
+    .btn.small { padding:8px 10px; font-size: 13px; }
+    select, input, textarea { font-size:16px; }
+    main { padding: var(--pad); padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+    .card { background:#fff; border:1px solid #e6e6ea; border-radius: var(--r); padding: var(--pad); box-shadow: 0 1px 0 rgba(0,0,0,.02); }
+    .grid { display:grid; gap:12px; }
+    .grid2 { display:grid; gap:12px; grid-template-columns: 1fr; }
+    @media (min-width: 820px){ .grid2 { grid-template-columns: 1fr 1fr; } }
+    .muted { color:#666; font-size: 13px; line-height: 1.35; }
+    .big { font-size: 24px; font-weight: 800; margin: 6px 0 6px; }
+    .sub { font-size: 14px; color:#333; margin: 0 0 10px; }
+    .pill { display:inline-block; padding: 6px 10px; border-radius: 999px; background:#f1f1f4; font-size: 12px; border:1px solid #e6e6ea; }
+    .bar { height: 10px; background:#eee; border-radius: 999px; overflow:hidden; border:1px solid #e6e6ea; }
+    .bar > div { height:100%; width:0%; background:#111; }
+    .list { margin:0; padding:0; list-style:none; }
+    .list li { padding:10px 0; border-top:1px solid #eee; display:flex; justify-content:space-between; gap:10px; }
+    .list li:first-child { border-top:0; }
+    .mono { font-family: ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size: 12px; }
+    .quiz { text-align:center; }
+    .quiz .prompt { font-size: 14px; color:#333; margin-bottom: 8px; }
+    .quiz .front { font-size: 34px; font-weight: 900; margin: 6px 0; }
+    .quiz .back { font-size: 22px; margin: 10px 0 0; display:none; }
+    .quiz .back.show { display:block; }
+    .quiz .controls { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top: 12px; }
+    .quiz .rate { display:none; margin-top: 12px; }
+    .quiz .rate.show { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+    .danger { border-color:#ffcccc; background:#fff5f5; }
+    .ok { border-color:#d9f6d9; background:#f3fff3; }
+  
+    .scoreRow { display:flex; justify-content:space-between; align-items:stretch; gap:12px; margin-top:12px; }
+    .scoreBox { flex:1; border-radius:16px; padding:12px; border:1px solid #e6e6ea; display:flex; flex-direction:column; gap:4px; }
+    .scoreLabel { font-size:12px; color:#333; }
+    .scoreNum { font-size:36px; font-weight:900; line-height:1; }
+    .scoreGood { background:#f3fff3; border-color:#d9f6d9; }
+    .scoreBad  { background:#fff5f5; border-color:#ffcccc; }
+
+
+    .hintOk { background:#f3fff3; border:1px solid #d9f6d9; border-radius:14px; padding:10px 12px; }
+    .hintBad { background:#fff5f5; border:1px solid #ffcccc; border-radius:14px; padding:10px 12px; }
+
+
+    #nextBtn[disabled] { opacity: 0.5; }
+
+    /* ---- Visual refresh (Richtung A + Elemente aus B) ---- */
+    :root{
+      --es-bg: #EAF5EE;
+      --es-border: #D6EBDD;
+      --es-accent: #2F7D57;
+
+      --en-bg: #EEF3F9;
+      --en-border: #D9E4F2;
+      --en-accent: #355C8A;
+
+      --ok: #2F7D57;
+      --bad: #B94A48;
+    }
+
+    header { backdrop-filter: saturate(1.1) blur(6px); }
+    h1 { font-size: 17px; letter-spacing: .2px; }
+    .card { border-radius: 18px; }
+    .big { font-size: 22px; }
+
+    .langCard { padding: 16px; border-radius: 20px; border:1px solid #e6e6ea; }
+    .langCard.es { background: var(--es-bg); border-color: var(--es-border); }
+    .langCard.en { background: var(--en-bg); border-color: var(--en-border); }
+    .kpiRow { display:flex; gap:10px; align-items:stretch; margin-top:12px; }
+    .kpi { flex:1; background: rgba(255,255,255,.72); border:1px solid rgba(17,17,17,.08); border-radius: 16px; padding: 10px 12px; }
+    .kpi .label { font-size: 12px; color:#333; opacity:.85; }
+    .kpi .num { font-size: 28px; font-weight: 900; line-height: 1; margin-top: 6px; }
+    .num.ok { color: var(--ok); }
+    .num.bad { color: var(--bad); }
+
+    .bar { height: 12px; background: rgba(255,255,255,.65); border-color: rgba(17,17,17,.10); }
+    .bar > div { background:#111; border-radius: 999px; }
+    .bar.es > div { background: var(--es-accent); }
+    .bar.en > div { background: var(--en-accent); }
+
+    .btn { border-radius: 14px; }
+    .btn.primary { background:#111; border-color:#111; }
+    .btn.soft { background: rgba(255,255,255,.75); border-color: rgba(17,17,17,.12); }
+    .btn.esPrimary { background: var(--es-accent); border-color: var(--es-accent); color:#fff; }
+    .btn.enPrimary { background: var(--en-accent); border-color: var(--en-accent); color:#fff; }
+
+    .quizCard { border-radius: 22px; padding: 18px; }
+    .quizCard.es { background: linear-gradient(180deg, rgba(234,245,238,.9), #fff 55%); border-color: var(--es-border); }
+    .quizCard.en { background: linear-gradient(180deg, rgba(238,243,249,.9), #fff 55%); border-color: var(--en-border); }
+    #answerInput { border-radius: 16px; border-color: rgba(17,17,17,.18); background: rgba(255,255,255,.92); }
+    #answerInput:focus { outline: none; box-shadow: 0 0 0 3px rgba(17,17,17,.10); }
+    .quizCard.es #answerInput:focus { box-shadow: 0 0 0 3px rgba(47,125,87,.18); }
+    .quizCard.en #answerInput:focus { box-shadow: 0 0 0 3px rgba(53,92,138,.18); }
+
+
+
+    /* Memory buckets (K/M/L) */
+    .memRow { display:flex; gap:10px; margin-top:12px; }
+    .memPill { flex:1; background: rgba(255,255,255,.72); border:1px solid rgba(17,17,17,.08);
+               border-radius: 16px; padding: 10px 12px; display:flex; flex-direction:column; gap:6px; }
+    .memTop { display:flex; align-items:center; justify-content:space-between; }
+    .memLbl { font-size: 12px; opacity:.85; }
+    .memNum { font-size: 22px; font-weight: 900; line-height: 1; }
+    .memBar { height: 8px; border-radius: 999px; background: rgba(17,17,17,.08); overflow:hidden; }
+    .memBar > div { height:100%; width:0%; border-radius:999px; background:#111; }
+    .es .memBar > div { background: var(--es-accent); }
+    .en .memBar > div { background: var(--en-accent); }
+
+
+    .btn.joker { background: rgba(255,255,255,.85); border-color: rgba(17,17,17,.18); }
+
+
+    .impLine{padding:3px 6px;border-radius:8px;margin:2px 0;white-space:pre-wrap;}
+    .impOk{background:rgba(47,125,87,.12);border:1px solid rgba(47,125,87,.22);}
+    .impBad{background:rgba(185,74,72,.10);border:1px solid rgba(185,74,72,.22);}
+
+
+    .impDupe{background:rgba(45,104,179,.10);border:1px solid rgba(45,104,179,.22);}
+    .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(17,17,17,.92);color:#fff;padding:12px 14px;border-radius:14px;max-width:min(560px,92vw);z-index:9999;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14px;line-height:1.35;}
+    .toast .tTitle{font-weight:700;margin-bottom:6px;}
+    .toast .tRow{opacity:.95;}
+
+</style>
+</head>
+<body>
+<header>
+  <h1>Vokabeltrainer (Englisch & Spanisch) <span class="pill">v3.27</span></h1>
+  <div class="row">
+    <button class="btn small" id="tabHome">Übersicht</button>
+    <button class="btn small" id="tabLearn">Lernen</button>
+    <button class="btn small" id="tabEpisodes">Episoden</button>
+    <button class="btn small" id="tabImport">Import</button>
+    <button class="btn small" id="tabSettings">Einstellungen</button>
+  </div>
+</header>
+
+<main>
+  <section id="viewHome" class="grid">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <div class="pill" id="todayPill"></div>
+          <div class="big">Tagesziele</div>
+          <div class="micro" style="margin:6px 0 2px 0;">
+            Bibliothek: <b><span id="libCountES">0</span></b> ES · <b><span id="libCountEN">0</span></b> EN · Gesamt <b><span id="libCountAll">0</span></b>
+          </div>
+
+          <div class="sub">
+            <b>Spanisch:</b> 15 Minuten <b>oder</b> 5 echte neue Vokabeln<br>
+            <b>Englisch:</b> 10 Minuten <b>oder</b> 3 echte neue Vokabeln<br>
+            <span class="muted">„Echte neue“ zählen nur beim allerersten stabilen Lernen und nur, wenn die Vokabel nie als „vergessen“ markiert war.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="langCard es">
+          <div class="row" style="justify-content:space-between;">
+            🇪🇸 <b>Spanisch</b>
+            <span class="pill" id="esGoalPill"></span>
+          </div>
+          <div class="muted" style="margin-top:6px;">Zeit</div>
+          <div class="bar es"><div id="barTimeES"></div></div>
+          <div class="muted" id="timeTextES" style="margin-top:6px;"></div>
+          <div style="height:10px;"></div>
+          <div class="muted">Neu gelernt</div>
+          <div class="bar es"><div id="barNewES"></div></div>
+          <div class="muted" id="newTextES" style="margin-top:6px;"></div>
+          
+          <div class="kpiRow">
+            <div class="kpi">
+              <div class="label">Heute richtig</div>
+              <div class="num ok" id="scoreCorrectES">0</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Heute falsch</div>
+              <div class="num bad" id="scoreWrongES">0</div>
+            </div>
+          </div>
+
+
+          <div class="memRow">
+            <div class="memPill">
+              <div class="memTop"><span class="memLbl">Kurzzeit</span><span class="memNum" id="memES_K">0</span></div>
+              <div class="memBar"><div id="memBarES_K"></div></div>
+            </div>
+            <div class="memPill">
+              <div class="memTop"><span class="memLbl">Mittelzeit</span><span class="memNum" id="memES_M">0</span></div>
+              <div class="memBar"><div id="memBarES_M"></div></div>
+            </div>
+            <div class="memPill">
+              <div class="memTop"><span class="memLbl">Langzeit</span><span class="memNum" id="memES_L">0</span></div>
+              <div class="memBar"><div id="memBarES_L"></div></div>
+            </div>
+          </div>
+
+<div class="row" style="margin-top:12px;">
+            <button class="btn esPrimary" id="startSpanish">Spanisch lernen</button>
+          </div>
+        </div>
+
+        <div class="langCard en">
+          <div class="row" style="justify-content:space-between;">
+            🇬🇧 <b>Englisch</b>
+            <span class="pill" id="enGoalPill"></span>
+          </div>
+          <div class="muted" style="margin-top:6px;">Zeit</div>
+          <div class="bar en"><div id="barTimeEN"></div></div>
+          <div class="muted" id="timeTextEN" style="margin-top:6px;"></div>
+          <div style="height:10px;"></div>
+          <div class="muted">Neu gelernt</div>
+          <div class="bar en"><div id="barNewEN"></div></div>
+          <div class="muted" id="newTextEN" style="margin-top:6px;"></div>
+          
+          <div class="kpiRow">
+            <div class="kpi">
+              <div class="label">Heute richtig</div>
+              <div class="num ok" id="scoreCorrectEN">0</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Heute falsch</div>
+              <div class="num bad" id="scoreWrongEN">0</div>
+            </div>
+          </div>
+
+
+          <div class="memRow">
+            <div class="memPill">
+              <div class="memTop"><span class="memLbl">Kurzzeit</span><span class="memNum" id="memEN_K">0</span></div>
+              <div class="memBar"><div id="memBarEN_K"></div></div>
+            </div>
+            <div class="memPill">
+              <div class="memTop"><span class="memLbl">Mittelzeit</span><span class="memNum" id="memEN_M">0</span></div>
+              <div class="memBar"><div id="memBarEN_M"></div></div>
+            </div>
+            <div class="memPill">
+              <div class="memTop"><span class="memLbl">Langzeit</span><span class="memNum" id="memEN_L">0</span></div>
+              <div class="memBar"><div id="memBarEN_L"></div></div>
+            </div>
+          </div>
+
+<div class="row" style="margin-top:12px;">
+            <button class="btn enPrimary" id="startEnglish">Englisch lernen</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="muted" style="margin-top:12px;">
+        Foto aus dem Buch → iPad „Live Text“ → Text kopieren → in <b>Import</b> einfügen.
+      </p>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <div><b>Heute fällig</b> (SRS)</div>
+          <div class="pill" id="duePill"></div>
+        </div>
+        <ul class="list" id="dueList"></ul>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <div><b>Letzte Aktivität</b></div>
+          <button class="btn small danger" id="resetToday">Heute zurücksetzen</button>
+        </div>
+        <p class="muted" id="activityText"></p>
+        <p class="muted"><span class="mono">„Heute zurücksetzen“</span> ist nur für Tests.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="viewLearn" class="grid" style="display:none;">
+    <div class="card quizCard" id="learnCard">
+      <div class="row" style="justify-content:space-between;">
+        <div class="row">
+          <label class="muted">Sprache</label>
+          <select id="learnLang">
+            <option value="ES">Spanisch</option>
+            <option value="EN">Englisch</option>
+          </select>
+
+          <label class="muted">Richtung</label>
+          <select id="learnDir">
+            <option value="mix">Mix (beide)</option>
+            <option value="de2tl">DE → Fremdsprache</option>
+            <option value="tl2de">Fremdsprache → DE</option>
+          </select>
+
+          <label class="muted">Modus</label>
+          <select id="learnMode">
+            <option value="due">Heute fällig</option>
+            <option value="new">Neue</option>
+            <option value="mix">Mix</option>
+            <option value="episode">Episode</option>
+          </select>
+          <select id="episodeSelect" style="display:none;"></select>
+        </div>
+        <div class="row">
+          <button class="btn small" id="endSession">Session beenden</button>
+        </div>
+      </div>
+
+      <div class="quiz" style="margin-top:10px;">
+        <div class="prompt" id="quizPrompt"></div>
+        <div class="front" id="quizFront">—</div>
+        <div class="back" id="quizBack">—</div>
+
+        <div class="controls" style="flex-direction:column; align-items:stretch; max-width:520px; margin-left:auto; margin-right:auto;">
+          <input id="answerInput" type="text" placeholder="Antwort eintippen…" autocomplete="off" autocapitalize="none" spellcheck="false"
+                 style="width:100%; padding:12px; border-radius:12px; border:1px solid #ddd;" />
+          <div class="row" style="justify-content:center; margin-top:10px;">
+            <button class="btn primary" id="checkAnswer">Antwort prüfen</button>
+            <button class="btn joker" id="spellJokerBtn" style="display:none;">Prüfe Schreibweise</button>
+            <button class="btn soft" id="markForgotten">Vergessen</button>
+            <button class="btn primary" id="nextBtn" style="display:none;">Weiter</button>
+          </div>
+          <p class="muted" id="answerHint" style="margin:10px 0 0;"></p>
+        </div>
+
+        <div class="rate" id="rateRow">
+          <button class="btn" data-rate="again">Nochmal</button>
+          <button class="btn" data-rate="hard">Schwer</button>
+          <button class="btn primary" data-rate="good">Gut</button>
+          <button class="btn" data-rate="easy">Sehr gut</button>
+        </div>
+
+        <p class="muted" id="sessionStats" style="margin-top:12px;"></p>
+        <div class="kpiRow" style="max-width:520px; margin-left:auto; margin-right:auto;">
+          <div class="kpi">
+            <div class="label">Richtig (Session)</div>
+            <div class="num ok" id="learnCorrect">0</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Falsch (Session)</div>
+            <div class="scoreNum" id="learnWrong" class="num bad">0</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section id="viewEpisodes" class="grid" style="display:none;">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;">
+        <div><b>Episoden</b> (Buch-Kapitel/Units)</div>
+        <button class="btn primary" id="newEpisode">Neue Episode</button>
+      </div>
+      <ul class="list" id="episodeList"></ul>
+    </div>
+  </section>
+
+  <section id="viewImport" class="grid" style="display:none;">
+    <div class="card">
+      <b>Import (Copy/Paste)</b>
+      <p class="muted">
+        Format pro Zeile: <span class="mono">Deutsch - Englisch</span> oder <span class="mono">Deutsch - Spanisch</span><br>
+        Trennzeichen: <span class="mono">-</span> oder <span class="mono">;</span> oder Tab.
+      </p>
+      <div class="row">
+        <label class="muted">Sprache</label>
+        <select id="importLang">
+          <option value="EN">Englisch</option>
+          <option value="ES">Spanisch</option>
+        </select>
+        <label class="muted">Ziel</label>
+        <select id="importTarget">
+          <option value="base">Basiswortschatz</option>
+          <option value="episode">Episode</option>
+        </select>
+        <label class="muted">Richtung</label>
+        <select id="importDir">
+          <option value="AUTO" selected>Auto</option>
+          <option value="DE2L">Deutsch → Fremdsprache</option>
+          <option value="L2DE">Fremdsprache → Deutsch</option>
+        </select>
+        <select id="importEpisodeSelect" style="display:none;"></select>
+      </div>
+      <textarea id="importText" rows="10" style="width:100%; margin-top:10px; border-radius:12px; border:1px solid #ddd; padding:12px;"></textarea>
+      <div class="micro" style="margin-top:10px;">Import-Check (grün = erkannt, rot = nicht erkannt)</div>
+      <div id="importPreview" style="max-height:170px; overflow:auto; border:1px solid rgba(17,17,17,.12); border-radius:12px; padding:10px; background:rgba(255,255,255,.7); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono','Courier New', monospace; font-size:12px; line-height:1.35;"></div>
+
+      <div class="row" style="margin-top:10px;">
+        <button class="btn primary" id="doImport">Importieren</button>
+        <button class="btn" id="fillDemo">Demo-Text einfügen</button>
+      </div>
+      <p class="muted" id="importResult"></p>
+    </div>
+  </section>
+
+  <section id="viewSettings" class="grid" style="display:none;">
+    <div class="card">
+      <b>Ziele</b>
+      <div class="row" style="margin-top:10px;">
+        <label class="muted">Spanisch Minuten</label>
+        <input id="goalMinutesES" type="number" min="5" max="60" value="15" style="width:90px; padding:10px; border-radius:12px; border:1px solid #ddd;" />
+        <label class="muted">oder neu</label>
+        <input id="goalNewES" type="number" min="1" max="30" value="5" style="width:90px; padding:10px; border-radius:12px; border:1px solid #ddd;" />
+      </div>
+
+      <div class="row" style="margin-top:10px;">
+        <label class="muted">Englisch Minuten</label>
+        <input id="goalMinutesEN" type="number" min="5" max="60" value="10" style="width:90px; padding:10px; border-radius:12px; border:1px solid #ddd;" />
+        <label class="muted">oder neu</label>
+        <input id="goalNewEN" type="number" min="1" max="30" value="3" style="width:90px; padding:10px; border-radius:12px; border:1px solid #ddd;" />
+        <button class="btn" id="saveGoals">Speichern</button>
+      </div>
+
+      <p class="muted">
+        „Neu gelernt“ zählt pro Sprache nur, wenn eine Vokabel <b>zum allerersten Mal</b> stabil gelernt wurde und <b>nie</b> als „Vergessen“ markiert war.
+      </p>
+    </div>
+      <hr style="border:0;border-top:1px solid #eee; margin:14px 0;">
+      <b>Backup / Sync (iCloud)</b>
+      <p class="muted">
+        Für iPhone ↔ iPad: Exportiere den Stand als JSON nach iCloud Drive und importiere ihn auf dem anderen Gerät.
+        Hinweis: Import überschreibt den kompletten Stand auf diesem Gerät.
+      </p>
+      <div class="row" style="margin-top:10px;">
+        <button class="btn primary" id="exportJson">📤 Export (JSON)</button>
+        <button class="btn" id="importJson">📥 Import (JSON)</button>
+        <input type="file" id="importFile" accept="application/json" style="display:none;">
+      </div>
+      <p class="muted" id="backupResult"></p>
+
+
+    <div class="card danger">
+      <b>Gefahrzone</b>
+      <p class="muted">Löscht alle Daten auf diesem Gerät (nicht rückgängig).</p>
+      <button class="btn danger" id="wipeAll">Alles löschen</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const LS_KEY = "vokabel_app_v2";
+  const todayISO = () => new Date().toISOString().slice(0,10);
+  const now = () => Date.now();
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const uid = () => Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+
+  // word: { id, lang, de, tr, source, episodeId, createdAt, dueAt, intervalDays, ease, reps, lapses, everForgotten, masteredAt }
+  // day: { date, ES:{seconds,newLearned}, EN:{seconds,newLearned} }
+
+  const defaultState = () => ({
+    version: 2,
+    goals: { ES: { minutes: 15, new: 5 }, EN: { minutes: 10, new: 3 } },
+    activity: { lastAction: "", lastAt: 0 },
+    day: { date: todayISO(), ES: { seconds: 0, newLearned: 0, correct: 0, wrong: 0 }, EN: { seconds: 0, newLearned: 0, correct: 0, wrong: 0 } },
+    episodes: [
+      { id: "base-en", lang:"EN", name:"Basis (Englisch)", createdAt: now(), kind:"base" },
+      { id: "base-es", lang:"ES", name:"Basis (Spanisch)", createdAt: now(), kind:"base" },
+    ],
+    words: [],
+  });
+
+  const load = () => {
+    const raw = localStorage.getItem(LS_KEY);
+    let st = raw ? JSON.parse(raw) : defaultState();
+    if (!st.day || st.day.date !== todayISO()) {
+      st.day = { date: todayISO(), ES: { seconds: 0, newLearned: 0, correct: 0, wrong: 0 }, EN: { seconds: 0, newLearned: 0, correct: 0, wrong: 0 } };
+    }
+    if (!st.goals) st.goals = { ES:{minutes:15,new:5}, EN:{minutes:10,new:3} };
+    if (!st.goals.ES) st.goals.ES = {minutes:15,new:5};
+    if (!st.goals.EN) st.goals.EN = {minutes:10,new:3};
+    if (!st.episodes) st.episodes = [];
+    if (!st.words) st.words = [];
+    st.words.forEach((w)=>{ try{ ensureMemFields(w);}catch(e){} });
+    if (!st.activity) st.activity = { lastAction:"", lastAt:0 };
+    if (!st.day.ES) st.day.ES = { seconds:0, newLearned:0 };
+    if (!st.day.EN) st.day.EN = { seconds:0, newLearned:0 };
+    if (st.day.ES && st.day.ES.correct == null) st.day.ES.correct = 0;
+    if (st.day.ES && st.day.ES.wrong == null) st.day.ES.wrong = 0;
+    if (st.day.EN && st.day.EN.correct == null) st.day.EN.correct = 0;
+    if (st.day.EN && st.day.EN.wrong == null) st.day.EN.wrong = 0;
+
+    return st;
+  };
+
+  const save = () => localStorage.setItem(LS_KEY, JSON.stringify(state));
+  let state = load();
+
+  const logActivity = (msg) => {
+    state.activity.lastAction = msg;
+    state.activity.lastAt = now();
+    save();
+  };
+
+  const makeWord = (lang, de, tr, source, episodeId=null) => ({
+    id: uid(),
+    lang,
+    de: de.trim(),
+    tr: tr.trim(),
+    source,
+    episodeId,
+    createdAt: now(),
+    dueAt: now(),
+    intervalDays: 0,
+    ease: 2.4,
+    reps: 0,
+    lapses: 0,
+    everForgotten: false,
+    masteredAt: 0
+  });
+
+  // Small demo seed
+  const seedDemo = () => {
+    if (state.words.length) return;
+    const add = (lang, de, tr) => state.words.push(makeWord(lang, de, tr, "base", (lang==="EN"?"base-en":"base-es")));
+    [["EN","gehen","to go"],["EN","machen","to do"],["EN","sehen","to see"],["EN","wichtig","important"],["EN","lernen","to learn"]]
+      .forEach(x => add(...x));
+    [["ES","gehen","ir"],["ES","machen","hacer"],["ES","sehen","ver"],["ES","wichtig","importante"],["ES","lernen","aprender"]]
+      .forEach(x => add(...x));
+    save();
+  };
+  seedDemo();
+
+  // --- UI helpers ---
+  const $ = (id) => document.getElementById(id);
+const escapeHtml = (str) => (str||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+
+  const normKey = (x) => (x||"")
+    .replace(/\u00A0/g," ")
+    .replace(/\s+/g," ")
+    .trim()
+    .toLowerCase();
+
+  const makePairKey = (de, tr) => `${normKey(de)}||${normKey(tr)}`;
+
+  const showToast = (title, lines) => {
+    try{
+      const el = document.createElement("div");
+      el.className = "toast";
+      const rows = (lines||[]).map(t=>`<div class="tRow">${escapeHtml(t)}</div>`).join("");
+      el.innerHTML = `<div class="tTitle">${escapeHtml(title)}</div>${rows}`;
+      document.body.appendChild(el);
+      setTimeout(()=>{ el.style.opacity="0"; el.style.transition="opacity .25s"; }, 2800);
+      setTimeout(()=>{ el.remove(); }, 3200);
+    }catch(e){}
+  };
+
+
+  const show = (el, on=true) => el.style.display = on ? "" : "none";
+  const fmtTime = (sec) => {
+    const m = Math.floor(sec/60);
+    const s = sec%60;
+    return `${m}m ${String(s).padStart(2,'0')}s`;
+  };
+  const setTab = (name) => {
+    const map = { Home: $("viewHome"), Learn: $("viewLearn"), Episodes: $("viewEpisodes"), Import: $("viewImport"), Settings: $("viewSettings") };
+    Object.entries(map).forEach(([k,el]) => show(el, k===name));
+    renderAll();
+  };
+
+  $("tabHome").onclick = () => setTab("Home");
+  $("tabLearn").onclick = () => setTab("Learn");
+  $("tabEpisodes").onclick = () => setTab("Episodes");
+  $("tabImport").onclick = () => setTab("Import");
+  $("tabSettings").onclick = () => setTab("Settings");
+
+  const ensureToday = () => {
+    if (state.day.date !== todayISO()) {
+      state.day = { date: todayISO(), ES: { seconds: 0, newLearned: 0, correct: 0, wrong: 0 }, EN: { seconds: 0, newLearned: 0, correct: 0, wrong: 0 } };
+      save();
+    }
+  };
+
+  const updateGoalBars = () => {
+    // library totals
+    const libES = (state.words || []).filter(w => w.lang === "ES").length;
+    const libEN = (state.words || []).filter(w => w.lang === "EN").length;
+    if ($("libCountES")) $("libCountES").textContent = libES;
+    if ($("libCountEN")) $("libCountEN").textContent = libEN;
+    if ($("libCountAll")) $("libCountAll").textContent = libES + libEN;
+
+
+    ensureToday();
+    $("todayPill").textContent = `Heute: ${state.day.date}`;
+
+    const upd = (lang) => {
+      const g = state.goals[lang];
+      const d = state.day[lang];
+      const timePct = clamp((d.seconds / (g.minutes*60)) * 100, 0, 100);
+      const newPct  = clamp((d.newLearned / g.new) * 100, 0, 100);
+
+      if (lang==="ES") {
+        $("esGoalPill").textContent = `${g.minutes}m oder ${g.new} neu`;
+        $("barTimeES").style.width = timePct + "%";
+        $("barNewES").style.width  = newPct + "%";
+        $("timeTextES").textContent = `${fmtTime(d.seconds)} / ${g.minutes}m`;
+        $("newTextES").textContent  = `${d.newLearned} / ${g.new} neu gelernt`;
+      } else {
+        $("enGoalPill").textContent = `${g.minutes}m oder ${g.new} neu`;
+        $("barTimeEN").style.width = timePct + "%";
+        $("barNewEN").style.width  = newPct + "%";
+        $("timeTextEN").textContent = `${fmtTime(d.seconds)} / ${g.minutes}m`;
+        $("newTextEN").textContent  = `${d.newLearned} / ${g.new} neu gelernt`;
+      }
+    };
+
+    upd("ES"); upd("EN");
+
+    // daily correct/wrong display
+    $("scoreCorrectES").textContent = state.day.ES.correct || 0;
+    $("scoreWrongES").textContent   = state.day.ES.wrong || 0;
+    $("scoreCorrectEN").textContent = state.day.EN.correct || 0;
+    $("scoreWrongEN").textContent   = state.day.EN.wrong || 0;
+    // memory buckets display (K/M/L)
+    const mES = countMem("ES");
+    const mEN = countMem("EN");
+
+    const applyMemUI = (lang, m) => {
+      const denom = Math.max(1, m.total);
+      const set = (suffix, val) => {
+        const num = $(`mem${lang}_${suffix}`);
+        const bar = $(`memBar${lang}_${suffix}`);
+        if (num) num.textContent = val;
+        if (bar) bar.style.width = `${Math.round(100*val/denom)}%`;
+      };
+      set("K", m.K); set("M", m.M); set("L", m.L);
+    };
+
+    applyMemUI("ES", mES);
+    applyMemUI("EN", mEN);
+
+
+  };
+
+  const dueWords = (lang=null) => {
+    const t = now();
+    return state.words.filter(w => (!lang || w.lang===lang) && w.dueAt <= t);
+  };
+
+  const renderDueList = () => {
+    const dueEN = dueWords("EN").length;
+    const dueES = dueWords("ES").length;
+    $("duePill").textContent = `EN: ${dueEN} · ES: ${dueES}`;
+    const list = $("dueList");
+    list.innerHTML = "";
+    [
+      ["Englisch fällig", dueEN],
+      ["Spanisch fällig", dueES],
+      ["Episoden", state.episodes.filter(e=>e.kind!=="base").length]
+    ].forEach(([label, val]) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<span>${label}</span><b>${val}</b>`;
+      list.appendChild(li);
+    });
+  };
+
+  const renderActivity = () => {
+    const a = state.activity;
+    if (!a.lastAt) { $("activityText").textContent = "Noch keine Aktivität."; return; }
+    const dt = new Date(a.lastAt);
+    $("activityText").textContent = `${a.lastAction} (${dt.toLocaleString()})`;
+  };
+
+  $("resetToday").onclick = () => {
+    state.day = { date: todayISO(), ES: { seconds: 0, newLearned: 0, correct: 0, wrong: 0 }, EN: { seconds: 0, newLearned: 0, correct: 0, wrong: 0 } };
+    logActivity("Heute zurückgesetzt");
+    save();
+    renderAll();
+  };
+
+  // --- Episodes ---
+  const renderEpisodes = () => {
+    const ul = $("episodeList");
+    ul.innerHTML = "";
+    const eps = state.episodes.filter(e => e.kind !== "base")
+      .sort((a,b)=>b.createdAt-a.createdAt);
+
+    if (!eps.length) {
+      const p = document.createElement("p");
+      p.className="muted";
+      p.textContent = "Noch keine Episoden. Lege z.B. „Unit 3“ an und importiere Vokabeln.";
+      ul.appendChild(p);
+      return;
+    }
+
+    eps.forEach(e => {
+      const count = state.words.filter(w => w.episodeId===e.id).length;
+      const li = document.createElement("li");
+      li.innerHTML = `<span><b>${e.name}</b><div class="muted">${e.lang} · ${count} Vokabeln</div></span>
+                      <span class="row" style="justify-content:flex-end;">
+                        <button class="btn small" data-act="learn" data-id="${e.id}">Lernen</button>
+                        <button class="btn small" data-act="promote" data-id="${e.id}">In Grundwortschatz</button>
+                      </span>`;
+      ul.appendChild(li);
+    });
+
+    ul.querySelectorAll("button").forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.dataset.id;
+        const act = btn.dataset.act;
+        if (act==="learn") {
+          setTab("Learn");
+          $("learnMode").value = "episode";
+          $("episodeSelect").value = id;
+          show($("episodeSelect"), true);
+          startSession();
+        } else if (act==="promote") {
+          promoteEpisodeToBase(id);
+        }
+      };
+    });
+  };
+
+  const promoteEpisodeToBase = (episodeId) => {
+    const ep = state.episodes.find(e=>e.id===episodeId);
+    if (!ep) return;
+    const baseId = ep.lang==="EN" ? "base-en" : "base-es";
+    const epWords = state.words.filter(w=>w.episodeId===episodeId);
+    let moved = 0;
+    epWords.forEach(w => {
+      const stable = (w.intervalDays >= 3) || (w.reps >= 3);
+      if (stable) {
+        w.source = "base";
+        w.episodeId = baseId;
+        moved++;
+      }
+    });
+    logActivity(`Episode "${ep.name}": ${moved} in Grundwortschatz übernommen`);
+    save();
+    renderAll();
+  };
+
+  $("newEpisode").onclick = () => {
+    const name = prompt("Name der Episode (z.B. 'Unit 3 – Vokabeltest'):");
+    if (!name) return;
+    const lang = prompt("Sprache: EN oder ES?", "ES");
+    const L = (lang||"ES").toUpperCase().startsWith("E") ? "EN" : "ES";
+    state.episodes.push({ id: uid(), lang:L, name:name.trim(), createdAt: now(), kind:"episode" });
+    logActivity(`Episode angelegt: ${name.trim()} (${L})`);
+    save();
+    renderAll();
+  };
+
+  const rebuildEpisodeSelects = () => {
+    const epSel = $("episodeSelect");
+    const impSel = $("importEpisodeSelect");
+    const eps = state.episodes.filter(e=>e.kind!=="base");
+    [epSel, impSel].forEach(sel => sel.innerHTML="");
+    eps.forEach(e => {
+      const opt1 = document.createElement("option");
+      opt1.value = e.id;
+      opt1.textContent = `${e.lang} · ${e.name}`;
+      epSel.appendChild(opt1);
+      const opt2 = document.createElement("option");
+      opt2.value = e.id;
+      opt2.textContent = `${e.lang} · ${e.name}`;
+      impSel.appendChild(opt2);
+    });
+  };
+
+  // --- Import ---
+  $("importTarget").onchange = () => {
+    show($("importEpisodeSelect"), $("importTarget").value==="episode");
+    rebuildEpisodeSelects();
+  };
+
+  $("fillDemo").onclick = () => {
+    $("importText").value =
+`gehen - to go
+machen - to do
+sehen - to see
+
+gehen - ir
+machen - hacer
+sehen - ver`;
+  };
+
+  const parseLines = (text) => {
+    // Backwards-compatible: returns just the pairs (Deutsch, Fremdsprache)
+    return parseLinesAdvanced(text, "AUTO", "AUTO").pairs;
+  };
+
+  const parseLinesAdvanced = (text, lang, dir) => {
+    const rawLines = (text || "").split(/\r?\n/);
+    const out = { pairs: [], okRaw: [], badRaw: [], preview: [] };
+
+    const looksGerman = (x) => {
+      const s = (x||"").toLowerCase();
+      return /[äöüß]/.test(s) || /\b(der|die|das|und|ich|du|sie|wir|ihr|nicht|bitte|danke|guten|tag|abend|nacht)\b/.test(s);
+    };
+    const looksSpanish = (x) => {
+      const s = (x||"");
+      return /[¿¡ñáéíóúÁÉÍÓÚÑ]/.test(s) || /\b(el|la|los|las|un|una|por|que|porque|gracias|hola)\b/i.test(s);
+    };
+    const isHeaderOrNoise = (line) => {
+      const t = (line||"").trim();
+      if (!t) return true;
+      if (/^❌\s*/.test(t)) return false; // keep user-marked lines for retry
+      if (/^www\./i.test(t)) return true;
+      if (/grundwortschatz/i.test(t)) return true;
+      if (/^spanisch\s+deutsch/i.test(t)) return true;
+      if (/^deutsch\s+spanisch/i.test(t)) return true;
+      if (/^english\s+german/i.test(t)) return true;
+      if (/^englisch\s+deutsch/i.test(t)) return true;
+      if (/^spanish\s+german/i.test(t)) return true;
+      return false;
+    };
+
+    const splitLine = (line) => {
+      let t = (line||"").replace(/^❌\s*/, "").trim();
+      // normalize fancy spaces
+      t = t.replace(/\u00A0/g, " ");
+      // common delimiters
+      let parts = t.split("\t");
+      if (parts.length < 2) parts = t.split(";");
+      if (parts.length < 2) parts = t.split(" - ");
+      if (parts.length < 2) parts = t.split(" – ");
+      if (parts.length < 2) parts = t.split("–");
+      if (parts.length < 2) parts = t.split("—");
+      if (parts.length < 2) parts = t.split("-");
+      // multi-space (tables pasted as plain text)
+      if (parts.length < 2) parts = t.split(/\s{2,}/);
+      if (parts.length < 2) return null;
+      const left = (parts[0]||"").trim();
+      const right = (parts.slice(1).join(" ").trim());
+      if (!left || !right) return null;
+      return [left, right];
+    };
+
+    let lastOk = null;
+    for (const raw of rawLines) {
+      const line = (raw||"").trim();
+      if (isHeaderOrNoise(line)) continue;
+
+      const parts = splitLine(line);
+      if (!parts) {
+        // try continuation: append to previous ok translation if this line looks like a continuation (no delimiter)
+        if (lastOk && line && !splitLine(line)) {
+          lastOk.tr = (lastOk.tr + " " + line).replace(/\s+/g, " ").trim();
+          lastOk.raw += "\n" + raw;
+          out.preview.push({ ok:true, text: raw, note:"↳ zusammengeführt" });
+          continue;
+        }
+        out.badRaw.push(raw);
+        out.preview.push({ ok:false, text: raw });
+        continue;
+      }
+
+      let a = parts[0], b = parts[1];
+
+      // decide direction
+      const mode = (dir || "AUTO");
+      if (mode === "DE2L") {
+        // a=DE, b=lang
+      } else if (mode === "L2DE") {
+        [a,b] = [b,a];
+      } else {
+        // AUTO: swap when it looks like foreign->german
+        const aGer = looksGerman(a), bGer = looksGerman(b);
+        const aSpa = looksSpanish(a), bSpa = looksSpanish(b);
+        // if left looks foreign and right looks german -> swap
+        if ((!aGer && (aSpa || (!aGer && !bGer))) && bGer) {
+          [a,b] = [b,a];
+        } else if (aSpa && bGer) {
+          [a,b] = [b,a];
+        } else if (aGer && bSpa) {
+          // already correct
+        }
+      }
+
+      const de = a.trim();
+      const tr = b.trim();
+      if (!de || !tr) {
+        out.badRaw.push(raw);
+        out.preview.push({ ok:false, text: raw });
+        continue;
+      }
+
+      const rec = { de, tr, raw, trRaw: raw };
+      out.pairs.push([de, tr]);
+      out.okRaw.push(raw);
+      out.preview.push({ ok:true, text: raw });
+      lastOk = { de, tr, raw };
+    }
+    return out;
+  };
+
+
+  $("doImport").onclick = () => {
+    const lang = $("importLang").value;
+    const target = $("importTarget").value;
+    const dir = $("importDir") ? $("importDir").value : "AUTO";
+    const text = $("importText").value || "";
+
+    const parsed = parseLinesAdvanced(text, lang, dir);
+
+    // Existing pairs (normalized): duplicates must NOT depend on delimiter/raw text
+    const existingPairs = new Set((state.words||[])
+      .filter(w => w.lang === lang)
+      .map(w => makePairKey(w.de, w.tr)));
+
+    // Also de-dupe INSIDE the current import batch (Excel/Copy often contains duplicates)
+    const seen = new Set(existingPairs);
+    const willAdd = [];
+    const dupes = [];
+    const status = []; // per recognized line: {raw, isDupe}
+    for (let i=0;i<parsed.pairs.length;i++) {
+      const [de,tr] = parsed.pairs[i];
+      const key = makePairKey(de, tr);
+      const raw = (parsed.okRaw && parsed.okRaw[i]) ? parsed.okRaw[i] : (de + " - " + tr);
+      const isDupe = seen.has(key);
+      status.push({ raw, isDupe });
+      if (isDupe) dupes.push([de,tr]);
+      else { willAdd.push([de,tr]); seen.add(key); }
+    }
+
+    // Preview (green=neu, blue=dupe, red=bad)
+    const pv = $("importPreview");
+    if (pv) {
+      const okHtml = status.map(p=>{
+        const cls = p.isDupe ? "impLine impDupe" : "impLine impOk";
+        const tag = p.isDupe ? " (Duplikat)" : " (neu)";
+        return `<div class="${cls}">${escapeHtml(p.raw)}<span style="opacity:.7">${escapeHtml(tag)}</span></div>`;
+      });
+      const badHtml = (parsed.badRaw||[]).map(t=>`<div class="impLine impBad">${escapeHtml(t)}</div>`);
+      const lines = [...okHtml, ...badHtml];
+      pv.innerHTML = lines.join("") || `<div class="impLine impBad">Keine Zeilen erkannt.</div>`;
+    }
+
+    const recognized = parsed.pairs.length;
+    const notRec = (parsed.badRaw||[]).length;
+    const dupeCount = dupes.length;
+    const addCount = willAdd.length;
+
+    if (!recognized && notRec) {
+      $("importResult").textContent = "Keine gültigen Zeilen erkannt.";
+      const remain = (parsed.badRaw || []).map(l => l.trim() ? ("❌ " + l.replace(/^❌\s*/, "")) : "").filter(Boolean).join("\n");
+      if (remain) $("importText").value = remain;
+      showToast("Import", ["Keine gültigen Zeilen erkannt."]);
+      return;
+    }
+
+    // Determine episodeId
+    let episodeId = null;
+    if (target==="base") episodeId = (lang==="EN" ? "base-en" : "base-es");
+    if (target==="episode") episodeId = $("importEpisodeSelect").value || null;
+
+    // Add only non-duplicates (multiple meanings are allowed because they differ in 'tr')
+    for (const [de,tr] of willAdd) {
+      state.words.push(makeWord(lang, de, tr, target==="base" ? "base" : "episode", episodeId));
+    }
+
+    // Keep only not-recognized lines in textarea (prefixed)
+    const remain = (parsed.badRaw || []).map(l => l.trim() ? ("❌ " + l.replace(/^❌\s*/, "")) : "").filter(Boolean).join("\n");
+    $("importText").value = remain;
+
+    logActivity(`Import: +${addCount} neu, ${dupeCount} Duplikate (${lang})`);
+    save();
+    renderAll();
+
+    $("importResult").textContent = `Import: erkannt ${recognized} · neu ${addCount} · Duplikate ${dupeCount} · nicht erkannt ${notRec}.`;
+
+    const lines = [
+      `Erkannt: ${recognized}`,
+      `Neu hinzugefügt: ${addCount}`,
+      `Duplikate (übersprungen): ${dupeCount}`,
+      `Nicht erkannt: ${notRec}`
+    ];
+    if (addCount===0 && dupeCount>0) lines.push("Alles schon vorhanden – nichts neu hinzugefügt.");
+    showToast("Import fertig", lines);
+  };
+
+  // --- Learning session ---
+  let session = {
+    active: false,
+    lang: "ES",
+    mode: "due",
+    dir: "mix",
+    episodeId: null,
+    current: null,
+    cardDir: "de2tl",
+    startAt: 0,
+    answered: 0,
+    newLearnedCount: 0,
+    correctCount: 0,
+    wrongCount: 0,
+    peeked: false
+  };
+
+  const pickNext = () => {
+    const lang = session.lang;
+    const t = now();
+    const words = state.words.filter(w => w.lang===lang);
+
+    const due = words.filter(w => w.dueAt <= t);
+    const fresh = words.filter(w => w.reps === 0);
+    const byEpisode = (id) => words.filter(w => w.episodeId===id);
+
+    let pool = [];
+    if (session.mode==="due") pool = due;
+    if (session.mode==="new") pool = fresh;
+    if (session.mode==="mix") pool = (due.length ? due : fresh.length ? fresh : words);
+    if (session.mode==="episode") pool = byEpisode(session.episodeId || "");
+
+    if (!pool.length) return null;
+    pool.sort((a,b)=> (a.dueAt-b.dueAt) || (a.reps-b.reps) || (a.createdAt-b.createdAt));
+    return pool[0];
+  };
+
+  const decideDirForCard = () => {
+    if (session.dir === "de2tl") return "de2tl";
+    if (session.dir === "tl2de") return "tl2de";
+    return (Math.random() < 0.5) ? "de2tl" : "tl2de";
+  };
+
+  
+  // --- Hard typing mode helpers ---
+  const stripDiacritics = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const normalizeLoose = (s) => {
+    return stripDiacritics(String(s || "")
+      .toLowerCase()
+      .replace(/[\u2019']/g, "'")
+      .replace(/[.,!?¡¿:;()\"“”„]/g, "")
+      .replace(/\s+/g, " ")
+      .trim()
+    ).replace(/\s/g, "");
+  };
+  const normalizeStrict = (s) => {
+    return String(s || "")
+      .toLowerCase()
+      .replace(/[\u2019]/g, "'")
+      .replace(/[.,!?¡¿:;()\"“”„]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  };
+
+  // Damerau-Levenshtein distance (adjacent transpositions) for small-typo detection
+  const dldist = (a, b) => {
+    a = a || ""; b = b || "";
+    const n = a.length, m = b.length;
+    const INF = n + m;
+    const da = {};
+    const dp = Array.from({length:n+2}, ()=>Array(m+2).fill(0));
+    dp[0][0] = INF;
+    for (let i=0;i<=n;i++){ dp[i+1][0]=INF; dp[i+1][1]=i; }
+    for (let j=0;j<=m;j++){ dp[0][j+1]=INF; dp[1][j+1]=j; }
+    for (let i=1;i<=n;i++){
+      let db = 0;
+      for (let j=1;j<=m;j++){
+        const i1 = da[b[j-1]] || 0;
+        const j1 = db;
+        let cost = 1;
+        if (a[i-1] === b[j-1]) { cost = 0; db = j; }
+        dp[i+1][j+1] = Math.min(
+          dp[i][j] + cost,
+          dp[i+1][j] + 1,
+          dp[i][j+1] + 1,
+          dp[i1][j1] + (i - i1 - 1) + 1 + (j - j1 - 1)
+        );
+      }
+      da[a[i-1]] = i;
+    }
+    return dp[n+1][m+1];
+  };
+
+  const splitAlternatives = (s) => {
+    const raw = String(s || "");
+    const unified = raw
+      .replace(/\s+oder\s+/gi, " / ")
+      .replace(/\s+or\s+/gi, " / ");
+    return unified
+      .split(/\/|;|,|\|/g)
+      .map(x => x.trim())
+      .filter(Boolean);
+  };
+
+  
+  // --- 3-Box Gedächtnismodell (KZG/MZG/LZG) ---
+  const ensureMemFields = (w) => {
+    if (!w.bucket) w.bucket = "K";       // K=Kurzzeit, M=Mittelzeit, L=Langzeit
+    if (w.streak == null) w.streak = 0;  // richtige in Folge (relevant in M)
+    if (w.lastMemCorrectAt == null) w.lastMemCorrectAt = 0;
+  };
+
+  const memOnCorrect = (w) => {
+    ensureMemFields(w);
+    if (w.bucket === "K") { w.bucket = "M"; w.streak = 1; w.lastMemCorrectAt = now(); return; }
+    if (w.bucket === "M") {
+      const t = now();
+      // Streak zählt nur, wenn seit dem letzten MZG-Treffer genug Zeit vergangen ist
+      // (damit Wörter nicht in einer Minute K->M->L "durchrutschen")
+      if (t - (w.lastMemCorrectAt || 0) >= 10 * 60 * 1000) {
+        w.streak = Math.min(3, (w.streak || 0) + 1);
+        w.lastMemCorrectAt = t;
+        if (w.streak >= 3) w.bucket = "L";
+      } else {
+        w.lastMemCorrectAt = t;
+      }
+      return;
+    }
+    // L bleibt L
+  };
+
+  const memOnWrong = (w) => {
+    ensureMemFields(w);
+    w.streak = 0;
+    w.lastMemCorrectAt = 0;
+    if (w.bucket === "L") w.bucket = "M"; // falsch im LZG -> MZG
+    else w.bucket = "K";                  // sonst -> KZG
+  };
+
+  const countMem = (lang) => {
+    const words = (state.words || []).filter(x => x.lang === lang);
+    let K=0,M=0,L=0;
+    for (const w of words){
+      ensureMemFields(w);
+      if (w.bucket==="K") K++;
+      else if (w.bucket==="M") M++;
+      else if (w.bucket==="L") L++;
+    }
+    return {K,M,L,total: K+M+L};
+  };
+
+// Session state for "must retype correctly once"
+  session.mustRetype = false;
+  session.retypeTarget = "";
+  session.lastExpected = "";
+
+const showCard = (w) => {
+    session.cardDir = decideDirForCard();
+
+    $("quizBack").classList.remove("show");
+    show($("rateRow"), false);
+    
+
+    const langLabel = (session.lang==="ES" ? "Spanisch" : "Englisch");
+    const dirLabel = (session.cardDir==="de2tl") ? `Deutsch → ${langLabel}` : `${langLabel} → Deutsch`;
+    $("quizPrompt").textContent = dirLabel;
+
+    if (session.cardDir==="de2tl") {
+      $("quizFront").textContent = w.de;
+      $("quizBack").textContent = w.tr;
+    } else {
+      $("quizFront").textContent = w.tr;
+      $("quizBack").textContent = w.de;
+    }
+
+    
+    // reset typing UI
+    session.mustRetype = false;
+    session.retypeTarget = "";
+    session.peeked = false;
+    session.spellJokerUsed = false;
+    if ($("spellJokerBtn")) $("spellJokerBtn").style.display = "none";
+
+    pendingWrongAdvance = null;
+    hideNextBtn();
+    showActionBtns();
+    if ($("nextBtn")) $("nextBtn").disabled = false;
+    $("answerInput").value = "";
+    $("answerInput").focus();
+    $("answerHint").textContent = "";
+    $("answerHint").classList.remove("hintOk","hintBad");
+    show($("rateRow"), false);
+
+    // expected answer for this card
+    session.lastExpected = (session.cardDir==="de2tl") ? w.tr : w.de;
+$("learnCorrect").textContent = session.correctCount;
+    $("learnWrong").textContent = session.wrongCount;
+    $("sessionStats").textContent = `Session: ${session.lang} · beantwortet: ${session.answered} · richtig: ${session.correctCount} · falsch: ${session.wrongCount}`;
+  };
+
+  // (old showAnswer handler removed in hard typing mode)
+
+
+  $("markForgotten").onclick = () => {
+    const w = session.current;
+    if (!w) return;
+
+    // "Vergessen" = falsch, Lösung zeigen, manuell weiter
+    w.everForgotten = true;
+    memOnWrong(w);
+    w.lapses += 1;
+    w.ease = clamp(w.ease - 0.2, 1.3, 2.7);
+    w.intervalDays = 0;
+    w.dueAt = now() + 10 * 60 * 1000;
+
+    session.wrongCount += 1;
+    state.day[w.lang].wrong = (state.day[w.lang].wrong || 0) + 1;
+
+    playSignal(false);
+    flashCard(false);
+    showSolution(session.lastExpected);
+    setHint("❌ Vergessen", "bad");
+
+    // Nach "Vergessen": Lösung einmal korrekt eintippen, erst dann "Weiter"
+    const alts = splitAlternatives(session.lastExpected);
+    session.retypeTarget = (alts && alts.length) ? alts[0] : session.lastExpected;
+    session.mustRetype = true;
+    $("answerInput").value = "";
+    $("answerInput").focus();
+
+
+    hideActionBtns();
+
+    pendingWrongAdvance = () => nextCard(); // already rescheduled
+    disableNextBtn();
+    showNextBtn();
+  };
+
+  const evaluateAnswer = (userInput, expectedStr) => {
+    const userLoose = normalizeLoose(userInput);
+    const userStrict = normalizeStrict(userInput);
+
+    const alts = splitAlternatives(expectedStr);
+    const looseTargets = alts.map(normalizeLoose);
+    const strictTargets = alts.map(normalizeStrict);
+
+    const contentOk = looseTargets.includes(userLoose);
+    const spellingOk = strictTargets.includes(userStrict);
+
+    return { contentOk, spellingOk, expectedAlts: alts };
+  };
+
+  const showSolution = (expectedStr) => {
+    $("quizBack").classList.add("show");
+    $("quizBack").textContent = expectedStr;
+  };
+
+  const setHint = (msg, kind=null) => {
+    const el = $("answerHint");
+    el.textContent = msg || "";
+    el.classList.remove("hintOk","hintBad");
+    if (kind==="ok") el.classList.add("hintOk");
+    if (kind==="bad") el.classList.add("hintBad");
+  };
+
+  const proceedAfterWrong = (w) => {
+    applyRating(w, "again");
+    logActivity(`${w.lang}: falsch "${w.de}"`);
+    nextCard();
+  };
+
+  // Manual advance after wrong answers
+  let pendingWrongAdvance = null;
+
+  const hideNextBtn = () => { if ($("nextBtn")) $("nextBtn").style.display = "none"; };
+
+  const hideActionBtns = () => {
+    if ($("checkAnswer")) $("checkAnswer").style.display = "none";
+    if ($("markForgotten")) $("markForgotten").style.display = "none";
+  };
+  const showActionBtns = () => {
+    if ($("checkAnswer")) $("checkAnswer").style.display = "";
+    if ($("markForgotten")) $("markForgotten").style.display = "";
+  };
+
+  const showNextBtn = () => { if ($("nextBtn")) { $("nextBtn").style.display = ""; $("nextBtn").disabled = false; } };
+
+  
+  const disableNextBtn = () => { if ($("nextBtn")) { $("nextBtn").disabled = true; $("nextBtn").style.display = ""; } };
+  const enableNextBtn  = () => { if ($("nextBtn")) { $("nextBtn").disabled = false; $("nextBtn").style.display = ""; } };
+
+  $("spellJokerBtn").onclick = () => {
+    session.spellJokerUsed = true;
+    $("spellJokerBtn").style.display = "none";
+    setHint("Fast! Bitte Schreibweise prüfen und nochmal tippen.", "bad");
+    $("answerInput").focus();
+  };
+
+$("nextBtn").onclick = () => {
+    if (pendingWrongAdvance && session.mustRetype) {
+      const ok = normalizeStrict($("answerInput").value || "") === normalizeStrict(session.retypeTarget || "");
+      if (!ok) {
+        setHint("Bitte die Lösung einmal korrekt eintippen, dann weiter.", "bad");
+        $("answerInput").focus();
+        return;
+      }
+      session.mustRetype = false;
+      session.retypeTarget = "";
+    }
+
+    if (pendingWrongAdvance) {
+      const fn = pendingWrongAdvance;
+      pendingWrongAdvance = null;
+      hideNextBtn();
+      fn();
+    }
+  };
+
+
+  // revealAnswer entfernt (v3.09)
+
+
+  $("checkAnswer").onclick = () => {
+    const w = session.current;
+    if (!w) return;
+
+    const input = $("answerInput").value || "";
+    if (!input.trim()) {
+      setHint("Bitte erst eine Antwort eintippen.", "bad");
+      $("answerInput").focus();
+      return;
+    }
+
+    if (session.mustRetype) {
+      const strictOk = normalizeStrict(input) === normalizeStrict(session.retypeTarget);
+      if (!strictOk) {
+        setHint("Noch nicht ganz. Bitte exakt so tippen wie die Lösung (inkl. Akzente, falls vorhanden).", "bad");
+        $("answerInput").focus();
+        return;
+      }
+      if (!session.peeked) {
+        session.correctCount += 1;
+        state.day[w.lang].correct = (state.day[w.lang].correct || 0) + 1;
+      }
+      playSignal(true);
+      flashCard(true);
+      hideNextBtn();
+    hideNextBtn();
+      showSolution(session.lastExpected);
+      setHint("✅ Korrekt nachgetippt", "ok");
+      applyRating(w, "good");
+      logActivity(`${w.lang}: korrekt nachgetippt "${w.de}"`);
+      setTimeout(()=>nextCard(), 1000);
+      return;
+    }
+
+    const { contentOk, spellingOk, expectedAlts } = evaluateAnswer(input, session.lastExpected);
+
+    if (!contentOk) {
+      session.wrongCount += 1;
+      state.day[w.lang].wrong = (state.day[w.lang].wrong || 0) + 1;
+      playSignal(false);
+      flashCard(false);
+      showSolution(session.lastExpected);
+      
+      // Spell-Joker: bei 1–2 Zeichen Abweichung (inkl. Vertauschen) eine zweite Chance vor FEHLER
+      if (!session.spellJokerUsed && !session.mustRetype) {
+        const givenS = normalizeStrict(given);
+        const expS = normalizeStrict(target);
+        const dist = dldist(givenS, expS);
+        if (givenS && expS && dist > 0 && dist <= 2) {
+          $("spellJokerBtn").style.display = "";
+          setHint("🤏 Fast richtig – Tippfehler möglich.", "bad");
+          return; // noch nicht als falsch werten
+        }
+      }
+
+setHint("❌ Falsch", "bad");
+
+      // Nach falscher Eingabe: Lösung einmal korrekt eintippen, erst dann "Weiter"
+      const alts = splitAlternatives(session.lastExpected);
+      session.retypeTarget = (alts && alts.length) ? alts[0] : session.lastExpected;
+      session.mustRetype = true;
+      $("answerInput").value = "";
+      $("answerInput").focus();
+      hideActionBtns();
+
+      pendingWrongAdvance = () => proceedAfterWrong(w);
+      disableNextBtn();
+      showNextBtn();
+      return;
+    }
+
+    if (!spellingOk) {
+      // content correct but spelling differs
+      w.everForgotten = true; // so it never counts as "neu gelernt"
+      showSolution(expectedAlts[0]);
+      session.mustRetype = true;
+      session.retypeTarget = expectedAlts[0];
+      $("answerInput").value = "";
+      $("answerInput").focus();
+      setHint("✅ Inhaltlich richtig – aber Schreibweise nicht exakt. Bitte die Lösung einmal korrekt eintippen.", "ok");
+      show($("rateRow"), false);
+      return;
+    }
+
+    session.correctCount += 1;
+    state.day[w.lang].correct = (state.day[w.lang].correct || 0) + 1;
+    playSignal(true);
+    flashCard(true);
+    hideNextBtn();
+    showSolution(session.lastExpected);
+    setHint("✅ Richtig", "ok");
+    applyRating(w, "good");
+    logActivity(`${w.lang}: richtig "${w.de}"`);
+    setTimeout(()=>nextCard(), 1000);
+  };
+
+  $("answerInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      $("checkAnswer").click();
+    }
+  });
+
+
+  
+  $("answerInput").addEventListener("input", () => {
+    if (session.mustRetype && pendingWrongAdvance) {
+      const ok = normalizeStrict($("answerInput").value || "") === normalizeStrict(session.retypeTarget || "");
+      if (ok) enableNextBtn(); else disableNextBtn();
+    }
+  });
+const applyRating = (w, rate) => {
+    ensureMemFields(w);
+    if (rate !== "again") memOnCorrect(w);
+    else memOnWrong(w);
+
+    w.reps += 1;
+    const quality = ({again:1, hard:3, good:4, easy:5})[rate] || 4;
+
+    if (rate==="again") {
+      w.lapses += 1;
+      w.everForgotten = true;
+      w.intervalDays = 0;
+      w.dueAt = now() + 10 * 60 * 1000;
+      w.ease = clamp(w.ease - 0.2, 1.3, 2.7);
+      return;
+    }
+
+    w.ease = clamp(w.ease + (0.1 - (5-quality)*(0.08 + (5-quality)*0.02)), 1.3, 2.7);
+
+    if (w.intervalDays <= 0) w.intervalDays = (rate==="hard" ? 1 : 2);
+    else {
+      const mult = rate==="hard" ? 1.3 : rate==="good" ? w.ease : (w.ease + 0.3);
+      w.intervalDays = Math.round(clamp(w.intervalDays * mult, 1, 120));
+    }
+
+    w.dueAt = now() + w.intervalDays * 24*60*60*1000;
+
+    // "Stable learned" threshold: first time intervalDays >= 2 AND reps>=2, and never forgotten.
+    const stableNow = (w.intervalDays >= 2 && w.reps >= 2);
+    if (!w.masteredAt && stableNow && !w.everForgotten) {
+      w.masteredAt = now();
+      state.day[w.lang].newLearned = (state.day[w.lang].newLearned || 0) + 1;
+      session.newLearnedCount += 1;
+    }
+  };
+
+  const nextCard = () => {
+    session.answered += 1;
+    save();
+    session.current = pickNext();
+    if (!session.current) {
+      $("quizFront").textContent = "Fertig!";
+      $("quizBack").textContent = "Für diesen Modus ist gerade nichts mehr da.";
+      $("quizBack").classList.add("show");
+      show($("rateRow"), false);
+      
+      $("learnCorrect").textContent = session.correctCount;
+    $("learnWrong").textContent = session.wrongCount;
+    $("sessionStats").textContent = `Session: ${session.lang} · beantwortet: ${session.answered} · richtig: ${session.correctCount} · falsch: ${session.wrongCount}`;
+      renderAll();
+      return;
+    }
+    showCard(session.current);
+    renderAll();
+  };
+
+  $("rateRow").onclick = (e) => {
+    const btn = e.target.closest("button[data-rate]");
+    if (!btn) return;
+    const rate = btn.dataset.rate;
+    const w = session.current;
+    if (!w) return;
+    applyRating(w, rate);
+    logActivity(`${w.lang}: bewertet "${w.de}" → ${rate}`);
+    nextCard();
+  };
+
+  // Time tracking: counts only in Learn view and for selected language
+  let timerHandle = null;
+  const startTimer = () => {
+    stopTimer();
+    timerHandle = setInterval(() => {
+      ensureToday();
+      if (!session.active) return;
+      const L = session.lang;
+      state.day[L].seconds = (state.day[L].seconds || 0) + 1;
+      save();
+      updateGoalBars();
+    }, 1000);
+  };
+  const stopTimer = () => {
+    if (timerHandle) clearInterval(timerHandle);
+    timerHandle = null;
+  };
+
+  const startSession = () => {
+    ensureToday();
+    session.active = true;
+    session.lang = $("learnLang").value;
+    applyLangTheme(session.lang);
+    session.mode = $("learnMode").value;
+    session.dir  = $("learnDir").value;
+    session.episodeId = $("episodeSelect").value || null;
+    session.startAt = now();
+    session.answered = 0;
+    session.newLearnedCount = 0;
+
+    show($("episodeSelect"), session.mode==="episode");
+    if (session.mode==="episode") show($("episodeSelect"), true);
+
+    session.current = pickNext();
+    if (!session.current) {
+      $("quizFront").textContent = "Nichts zu lernen";
+      $("quizBack").textContent = "Für diesen Modus gibt es aktuell keine Karten.";
+      $("quizBack").classList.add("show");
+      show($("rateRow"), false);
+      
+      $("sessionStats").textContent = "";
+    } else {
+      showCard(session.current);
+    }
+    startTimer();
+    renderAll();
+  };
+
+  $("learnLang").onchange = startSession;
+  $("learnMode").onchange = () => { show($("episodeSelect"), $("learnMode").value==="episode"); startSession(); };
+  $("learnDir").onchange  = startSession;
+  $("episodeSelect").onchange = startSession;
+
+  $("endSession").onclick = () => {
+    session.active = false;
+    stopTimer();
+    logActivity(`Session beendet (${session.lang})`);
+    save();
+    setTab("Home");
+  };
+
+  $("startSpanish").onclick = () => { setTab("Learn"); $("learnLang").value="ES"; $("learnMode").value="mix"; $("learnDir").value="mix"; startSession(); };
+  $("startEnglish").onclick = () => { setTab("Learn"); $("learnLang").value="EN"; $("learnMode").value="mix"; $("learnDir").value="mix"; startSession(); };
+
+  // --- Settings ---
+  $("goalMinutesES").value = state.goals.ES.minutes || 15;
+  $("goalNewES").value     = state.goals.ES.new || 5;
+  $("goalMinutesEN").value = state.goals.EN.minutes || 10;
+  $("goalNewEN").value     = state.goals.EN.new || 3;
+
+  $("saveGoals").onclick = () => {
+    state.goals.ES.minutes = clamp(parseInt($("goalMinutesES").value||"15",10), 5, 60);
+    state.goals.ES.new     = clamp(parseInt($("goalNewES").value||"5",10), 1, 30);
+    state.goals.EN.minutes = clamp(parseInt($("goalMinutesEN").value||"10",10), 5, 60);
+    state.goals.EN.new     = clamp(parseInt($("goalNewEN").value||"3",10), 1, 30);
+    logActivity("Ziele gespeichert");
+    save();
+    renderAll();
+  };
+
+  $("wipeAll").onclick = () => {
+    if (!confirm("Wirklich ALLES löschen?")) return;
+    localStorage.removeItem(LS_KEY);
+    state = defaultState();
+    seedDemo();
+    logActivity("Alles gelöscht");
+    save();
+    renderAll();
+    setTab("Home");
+  };
+
+  
+  // --- Backup / Sync (JSON) ---
+  const downloadTextFile = (filename, text) => {
+    const blob = new Blob([text], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const setBackupMsg = (msg) => {
+    const el = $("backupResult");
+    if (el) el.textContent = msg || "";
+  };
+
+  $("exportJson").onclick = () => {
+    try {
+      // Ensure today's bucket exists before export
+      ensureToday();
+      const payload = {
+        app: "vokabeltrainer",
+        version: state.version || 2,
+        exportedAt: new Date().toISOString(),
+        state
+      };
+      const filename = `vokabeltrainer_${state.day?.date || "backup"}.json`;
+      downloadTextFile(filename, JSON.stringify(payload, null, 2));
+      logActivity("JSON exportiert");
+      setBackupMsg(`Export erstellt: ${filename} (speichere ihn in iCloud Drive).`);
+    } catch (e) {
+      setBackupMsg("Export fehlgeschlagen.");
+      console.error(e);
+    }
+  };
+
+  $("importJson").onclick = () => {
+    setBackupMsg("");
+    $("importFile").value = "";
+    $("importFile").click();
+  };
+
+  $("importFile").onchange = async () => {
+    const file = $("importFile").files && $("importFile").files[0];
+    if (!file) return;
+
+    const ok = confirm("Import überschreibt den kompletten Stand auf diesem Gerät. Fortfahren?");
+    if (!ok) return;
+
+    try {
+      const text = await file.text();
+      const payload = JSON.parse(text);
+
+      // Accept either wrapped payload {state:...} or raw state
+      const incoming = payload && payload.state ? payload.state : payload;
+
+      if (!incoming || typeof incoming !== "object") throw new Error("Ungültige Datei");
+      if (!incoming.words || !incoming.episodes || !incoming.day || !incoming.goals) {
+        throw new Error("Datei scheint nicht zu dieser App zu gehören.");
+      }
+
+      // Keep today's counters date-consistent:
+      // If import has older day date, we still roll over to today (keeps goals tracking sane).
+      state = incoming;
+      // After setting state, enforce today's bucket
+      if (!state.day || state.day.date !== todayISO()) {
+        state.day = { date: todayISO(), ES: { seconds: 0, newLearned: 0, correct: 0, wrong: 0 }, EN: { seconds: 0, newLearned: 0, correct: 0, wrong: 0 } };
+      }
+      save();
+      logActivity("JSON importiert");
+      setBackupMsg("Import erfolgreich. Stand wurde übernommen.");
+      renderAll();
+      setTab("Home");
+    } catch (e) {
+      console.error(e);
+      setBackupMsg("Import fehlgeschlagen (Datei ungültig oder beschädigt).");
+    }
+  };
+
+
+  
+  const playSignal = (ok) => {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.type = ok ? "sine" : "square";
+      o.frequency.value = ok ? 880 : 140;
+      g.gain.value = ok ? 0.08 : 0.10;
+      o.start();
+      // for 'bad' make it a short double-beep
+      if (!ok) {
+        o.stop(ctx.currentTime + 0.18);
+        const o2 = ctx.createOscillator();
+        const g2 = ctx.createGain();
+        o2.connect(g2); g2.connect(ctx.destination);
+        o2.type = "square";
+        o2.frequency.value = 95;
+        g2.gain.value = 0.10;
+        o2.start(ctx.currentTime + 0.20);
+        o2.stop(ctx.currentTime + 0.38);
+      } else {
+        o.stop(ctx.currentTime + 0.30);
+      }
+    } catch(e){}
+  };
+
+  const flashCard = (ok) => {
+    const card = document.querySelector(".quiz");
+    card.classList.remove("ok","danger");
+    card.classList.add(ok ? "ok" : "danger");
+    setTimeout(()=>card.classList.remove("ok","danger"), 3000);
+  };
+
+
+  
+  const applyLangTheme = (lang) => {
+    const card = $("learnCard");
+    if (!card) return;
+    card.classList.remove("es","en");
+    card.classList.add(lang === "ES" ? "es" : "en");
+    if ($("checkAnswer")) {
+      $("checkAnswer").classList.remove("esPrimary","enPrimary");
+      $("checkAnswer").classList.add(lang === "ES" ? "esPrimary" : "enPrimary");
+    }
+  };
+
+
+  // --- Render all ---
+  const renderAll = () => {
+    rebuildEpisodeSelects();
+    updateGoalBars();
+    if ($("learnCorrect")) $("learnCorrect").textContent = session.correctCount || 0;
+    if ($("learnWrong")) $("learnWrong").textContent = session.wrongCount || 0;
+renderDueList();
+    renderEpisodes();
+    renderActivity();
+  };
+
+  setTab("Home");
+  renderAll();
+
+})();
+</script>
+</body>
+</html>
